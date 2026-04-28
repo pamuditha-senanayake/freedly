@@ -1,18 +1,18 @@
 import styles from './ArticleCard.module.css';
-import Image from 'next/image';
 
 interface ArticleCardProps {
   category: string;
   time: string;
   title: string;
   hasThumbnail?: boolean;
-  thumbnailSrc?: string;
+  thumbnailSrc?: string | null;
   isBottomGrid?: boolean;
+  link: string;
 }
 
-export default function ArticleCard({ category, time, title, hasThumbnail, thumbnailSrc, isBottomGrid }: ArticleCardProps) {
+export default function ArticleCard({ category, time, title, hasThumbnail, thumbnailSrc, isBottomGrid, link }: ArticleCardProps) {
   return (
-    <article className={`${styles.card} ${isBottomGrid ? styles.bottomCard : ''}`}>
+    <a href={link} target="_blank" rel="noopener noreferrer" className={`${styles.card} ${isBottomGrid ? styles.bottomCard : ''}`}>
       <div className={styles.content}>
         <div className={styles.meta}>
           <span className="badge">{category}</span>
@@ -23,15 +23,14 @@ export default function ArticleCard({ category, time, title, hasThumbnail, thumb
       
       {hasThumbnail && thumbnailSrc && (
         <div className={styles.thumbnail}>
-          <Image 
+          <img 
             src={thumbnailSrc} 
             alt="Thumbnail" 
-            fill 
             className={styles.image}
-            sizes="80px"
+            style={{ width: '100%', height: '100%', objectFit: 'cover' }}
           />
         </div>
       )}
-    </article>
+    </a>
   );
 }

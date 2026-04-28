@@ -5,7 +5,7 @@ import "./globals.css";
 const inter = Inter({ subsets: ["latin"] });
 
 export const metadata: Metadata = {
-  title: "Cryptonews - Premium News Website",
+  title: "Freedly - Premium News Website",
   description: "Get the latest blockchain news and insights.",
 };
 

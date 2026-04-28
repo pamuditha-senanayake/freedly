@@ -2,7 +2,23 @@ This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-
 
 ## Getting Started
 
-First, run the development server:
+This project requires both the FastAPI backend and Next.js frontend to be running simultaneously to display the real live news data.
+
+### 1. Start the FastAPI Backend
+
+Open a terminal, navigate to the backend directory, and start the Uvicorn server:
+
+```bash
+cd backend
+source venv/bin/activate
+uvicorn main:app --reload
+```
+
+The backend server will run on `http://127.0.0.1:8000` and fetch live RSS feeds.
+
+### 2. Start the Next.js Frontend
+
+Open a separate terminal in the root project directory and start the frontend development server:
 
 ```bash
 npm run dev

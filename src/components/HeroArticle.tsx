@@ -1,31 +1,33 @@
 import styles from './HeroArticle.module.css';
 import { ArrowRight } from 'lucide-react';
 
-export default function HeroArticle() {
+interface HeroArticleProps {
+  title: string;
+  category: string;
+  time: string;
+  link: string;
+}
+
+export default function HeroArticle({ title, category, time, link }: HeroArticleProps) {
   return (
     <div className={styles.hero}>
       <div className={styles.content}>
         <div className={styles.badgeWrapper}>
-          <span className={styles.badgeLabel}>BEST OF THE WEEK</span>
+          <span className={styles.badgeLabel}>LATEST NEWS</span>
         </div>
         
         <div className={styles.meta}>
-          <span className="badge">Blockchain News</span>
-          <span className="text-sm text-gray">• 4 hours ago</span>
+          <span className="badge">{category}</span>
+          <span className="text-sm text-gray">• {time}</span>
         </div>
         
         <h1 className={styles.title}>
-          Top Analyst Unveils Ethereum Catalyst That Could Trigger Nearly 50% Surge for ETH – Here's His Outlook
+          {title}
         </h1>
         
-        <div className={styles.tags}>
-          <span className={styles.tag}>#Ethereum</span>
-          <span className={styles.tag}>#Analytics</span>
-        </div>
-        
-        <button className="btn btn-primary">
+        <a href={link} target="_blank" rel="noopener noreferrer" className="btn btn-primary" style={{ textDecoration: 'none', display: 'inline-flex' }}>
           Read article <ArrowRight size={16} />
-        </button>
+        </a>
       </div>
       
       <div className={styles.blobsContainer}>

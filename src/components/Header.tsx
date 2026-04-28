@@ -9,7 +9,7 @@ export default function Header() {
       <div className={styles.left}>
         <div className={styles.logo}>
           <Hexagon size={20} className={styles.logoIcon} />
-          <span>Cryptonews</span>
+          <span>freedly</span>
         </div>
         <nav className={styles.nav}>
           {links.map((link) => (
