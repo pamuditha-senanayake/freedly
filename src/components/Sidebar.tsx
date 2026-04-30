@@ -1,5 +1,6 @@
 import styles from './Sidebar.module.css';
 import { ChevronRight } from 'lucide-react';
+import Link from 'next/link';
 import ArticleCard from './ArticleCard';
 
 interface Article {
@@ -20,9 +21,9 @@ export default function Sidebar({ featured, articles }: SidebarProps) {
     <aside className={styles.sidebar}>
       <div className={styles.header}>
         <h2 className={styles.title}>Recommended</h2>
-        <a href="#" className={styles.viewAll}>
+        <Link href="/recommended" className={styles.viewAll}>
           View all <ChevronRight size={14} />
-        </a>
+        </Link>
       </div>
 
       <a href={featured.link} target="_blank" rel="noopener noreferrer" className={styles.featured}>

@@ -1,19 +1,68 @@
+"use client";
+
+import { useState, useEffect } from 'react';
+import { useRouter, usePathname } from 'next/navigation';
+import Link from 'next/link';
 import styles from './Header.module.css';
-import { Search, ChevronDown, Hexagon } from 'lucide-react';
+import { Search, ChevronDown, Hexagon, User, LogOut } from 'lucide-react';
+import { createClient } from '@/utils/supabase/client';
+import { User as SupabaseUser } from '@supabase/supabase-js';
 
 export default function Header() {
+  const [query, setQuery] = useState('');
+  const [user, setUser] = useState<SupabaseUser | null>(null);
+  const router = useRouter();
+  const pathname = usePathname();
+  const isRecommended = pathname === '/recommended';
+  const supabase = createClient();
+
+  useEffect(() => {
+    const getUser = async () => {
+      const { data: { user } } = await supabase.auth.getUser();
+      setUser(user);
+    };
+    getUser();
+
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
+      setUser(session?.user ?? null);
+    });
+
+    return () => subscription.unsubscribe();
+  }, [supabase]);
+
+  const handleSearch = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (query.trim()) {
+      router.push(`/search?q=${encodeURIComponent(query)}`);
+    }
+  };
+
+  const handleSignOut = async () => {
+    await supabase.auth.signOut();
+    router.push('/');
+    router.refresh();
+  };
+
   const links = ['All', 'News', 'Exclusives', 'Guides', 'Recommended'];
 
   return (
     <header className={styles.header}>
       <div className={styles.left}>
-        <div className={styles.logo}>
+        <Link href="/" className={styles.logo} style={{ textDecoration: 'none', color: 'inherit' }}>
           <Hexagon size={20} className={styles.logoIcon} />
           <span>freedly</span>
-        </div>
+        </Link>
         <nav className={styles.nav}>
           {links.map((link) => (
-            <button key={link} className={styles.navItem}>
+            <button 
+              key={link} 
+              className={styles.navItem}
+              onClick={() => {
+                if (link === 'Recommended') {
+                  router.push('/recommended');
+                }
+              }}
+            >
               {link} <span className={styles.plus}>+</span>
             </button>
           ))}
@@ -21,14 +70,43 @@ export default function Header() {
       </div>
 
       <div className={styles.right}>
-        <button className={styles.langSelector}>
-          En <ChevronDown size={14} />
-        </button>
-        <div className={styles.searchBar}>
-          <input type="text" placeholder="Article name, tag, category..." className={styles.searchInput} />
-          <button className={styles.searchBtn}>
-            <Search size={16} />
-          </button>
+        {!isRecommended && (
+          <>
+            <button className={styles.langSelector} disabled>
+              En <ChevronDown size={14} />
+            </button>
+            <form className={styles.searchBar} onSubmit={handleSearch}>
+              <input 
+                type="text" 
+                placeholder="Article name, tag, category..." 
+                className={styles.searchInput}
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+              />
+              <button type="submit" className={styles.searchBtn}>
+                <Search size={16} />
+              </button>
+            </form>
+          </>
+        )}
+
+        <div className={styles.authGroup}>
+          {user ? (
+            <>
+              <button className={styles.profileBtn} onClick={() => router.push('/profile')}>
+                <User size={16} />
+                <span>{user.user_metadata.full_name || 'Profile'}</span>
+              </button>
+              <button className={styles.signOutBtn} onClick={handleSignOut} title="Sign Out">
+                <LogOut size={18} />
+              </button>
+            </>
+          ) : (
+            <>
+              <Link href="/auth/login" className={styles.loginBtn}>Sign In</Link>
+              <Link href="/auth/register" className={styles.registerBtn}>Get Started</Link>
+            </>
+          )}
         </div>
       </div>
     </header>

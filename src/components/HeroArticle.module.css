@@ -79,6 +79,7 @@
   background: rgba(167, 139, 250, 0.4);
   filter: blur(100px);
   border-radius: 50%;
+  animation: float 15s ease-in-out infinite;
 }
 
 .blob2 {
@@ -90,6 +91,7 @@
   background: rgba(99, 102, 241, 0.3);
   filter: blur(120px);
   border-radius: 50%;
+  animation: float 18s ease-in-out infinite reverse;
 }
 
 .blob3 {
@@ -101,4 +103,12 @@
   background: rgba(244, 114, 182, 0.3);
   filter: blur(90px);
   border-radius: 50%;
+  animation: float 20s ease-in-out infinite 2s;
+}
+
+@keyframes float {
+  0% { transform: translate(0, 0) scale(1); }
+  33% { transform: translate(40px, -60px) scale(1.05); }
+  66% { transform: translate(-30px, 40px) scale(0.95); }
+  100% { transform: translate(0, 0) scale(1); }
 }
