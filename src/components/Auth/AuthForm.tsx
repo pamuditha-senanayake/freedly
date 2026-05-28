@@ -5,6 +5,7 @@ import { createClient } from '@/utils/supabase/client'
 import styles from './AuthForm.module.css'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
+import { ArrowLeft } from 'lucide-react'
 
 interface AuthFormProps {
   type: 'login' | 'register'
@@ -61,6 +62,9 @@ export default function AuthForm({ type }: AuthFormProps) {
   return (
     <div className={styles.container}>
       <form onSubmit={handleSubmit} className={styles.form}>
+        <Link href="/" className={styles.backBtn}>
+          <ArrowLeft size={16} /> Back to Home
+        </Link>
         <h1 className={styles.title}>{type === 'login' ? 'Welcome Back' : 'Create Account'}</h1>
         <p className={styles.subtitle}>
           {type === 'login' 

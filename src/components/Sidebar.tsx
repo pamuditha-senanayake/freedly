@@ -2,6 +2,7 @@ import styles from './Sidebar.module.css';
 import { ChevronRight } from 'lucide-react';
 import Link from 'next/link';
 import ArticleCard from './ArticleCard';
+import { slugify } from '@/lib/utils';
 
 interface Article {
   title: string;
@@ -17,6 +18,8 @@ interface SidebarProps {
 }
 
 export default function Sidebar({ featured, articles }: SidebarProps) {
+  const featuredSlug = slugify(featured.title);
+
   return (
     <aside className={styles.sidebar}>
       <div className={styles.header}>
@@ -26,7 +29,7 @@ export default function Sidebar({ featured, articles }: SidebarProps) {
         </Link>
       </div>
 
-      <a href={featured.link} target="_blank" rel="noopener noreferrer" className={styles.featured}>
+      <Link href={`/article/${featuredSlug}`} className={styles.featured}>
         <div className={styles.featuredImageWrapper}>
           <img 
             src={featured.thumbnail || "/recommended-hero.png"} 
@@ -44,7 +47,7 @@ export default function Sidebar({ featured, articles }: SidebarProps) {
             {featured.title}
           </h3>
         </div>
-      </a>
+      </Link>
 
       <div className={styles.list}>
         {articles.map((article, idx) => (

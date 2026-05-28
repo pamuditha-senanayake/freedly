@@ -64,6 +64,14 @@ BEGIN
     IF NOT EXISTS (SELECT 1 FROM pg_policy WHERE polname = 'Public can view articles') THEN
         CREATE POLICY "Public can view articles" ON articles FOR SELECT USING (true);
     END IF;
+
+    IF NOT EXISTS (SELECT 1 FROM pg_policy WHERE polname = 'Authenticated users can insert categories') THEN
+        CREATE POLICY "Authenticated users can insert categories" ON categories FOR INSERT TO authenticated WITH CHECK (true);
+    END IF;
+
+    IF NOT EXISTS (SELECT 1 FROM pg_policy WHERE polname = 'Authenticated users can insert articles') THEN
+        CREATE POLICY "Authenticated users can insert articles" ON articles FOR INSERT TO authenticated WITH CHECK (true);
+    END IF;
 END $$;
 
 -- Policies for user profiles

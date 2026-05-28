@@ -1,4 +1,6 @@
 import styles from './ArticleCard.module.css';
+import Link from 'next/link';
+import { slugify } from '@/lib/utils';
 
 interface ArticleCardProps {
   category: string;
@@ -7,12 +9,14 @@ interface ArticleCardProps {
   hasThumbnail?: boolean;
   thumbnailSrc?: string | null;
   isBottomGrid?: boolean;
-  link: string;
+  link?: string;
 }
 
-export default function ArticleCard({ category, time, title, hasThumbnail, thumbnailSrc, isBottomGrid, link }: ArticleCardProps) {
+export default function ArticleCard({ category, time, title, hasThumbnail, thumbnailSrc, isBottomGrid }: ArticleCardProps) {
+  const articleSlug = slugify(title);
+
   return (
-    <a href={link} target="_blank" rel="noopener noreferrer" className={`${styles.card} ${isBottomGrid ? styles.bottomCard : ''}`}>
+    <Link href={`/article/${articleSlug}`} className={`${styles.card} ${isBottomGrid ? styles.bottomCard : ''}`}>
       <div className={styles.content}>
         <div className={styles.meta}>
           <span className="badge">{category}</span>
@@ -31,6 +35,6 @@ export default function ArticleCard({ category, time, title, hasThumbnail, thumb
           />
         </div>
       )}
-    </a>
+    </Link>
   );
 }

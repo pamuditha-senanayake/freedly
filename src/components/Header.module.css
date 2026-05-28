@@ -48,6 +48,15 @@
   transform: translateY(-1px);
 }
 
+.activeNavItem {
+  background: var(--accent-color) !important;
+  color: white !important;
+}
+
+.activeNavItem .plus {
+  color: rgba(255, 255, 255, 0.7) !important;
+}
+
 .plus {
   color: var(--text-secondary);
   font-weight: 400;

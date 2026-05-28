@@ -24,7 +24,7 @@ describe('ArticleCard', () => {
   test('renders link correctly', () => {
     render(<ArticleCard {...mockProps} />)
     const link = screen.getByRole('link')
-    expect(link).toHaveAttribute('href', 'https://example.com')
+    expect(link).toHaveAttribute('href', '/article/test-article-title')
   })
 
   test('renders thumbnail when provided', () => {

@@ -8,7 +8,8 @@ export const revalidate = 60; // revalidate every minute
 async function getNews() {
   try {
     // using cache: 'no-store' during dev so we see updates quickly
-    const res = await fetch('http://127.0.0.1:8000/news', { cache: 'no-store' });
+    const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'http://127.0.0.1:8000';
+    const res = await fetch(`${apiUrl}/news`, { cache: 'no-store' });
     if (!res.ok) return null;
     return await res.json();
   } catch (e) {
@@ -16,8 +17,13 @@ async function getNews() {
   }
 }
 
-export default async function Home() {
+export default async function Home({
+  searchParams,
+}: {
+  searchParams: Promise<{ category?: string }>
+}) {
   const news = await getNews();
+  const { category = 'All' } = await searchParams;
   
   if (!news || news.length < 5) {
     return (
@@ -30,10 +36,32 @@ export default async function Home() {
     );
   }
 
-  const heroArticle = news[0];
-  const bottomArticles = news.slice(1, 4);
-  const featuredSidebar = news[4];
-  const sidebarArticles = news.slice(5, 9); // if there's enough
+  // Filter based on selected category
+  const filtered = category === 'All'
+    ? news
+    : news.filter((art: any) => 
+        art.category.toLowerCase().includes(category.toLowerCase()) ||
+        category.toLowerCase().includes(art.category.toLowerCase())
+      );
+
+  if (filtered.length === 0) {
+    return (
+      <div className="app-container">
+        <Header />
+        <main className="main-content" style={{ display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center', flex: 1, padding: '48px' }}>
+          <h2>No articles found</h2>
+          <p style={{ color: 'var(--text-secondary)', marginTop: '8px' }}>
+            We couldn&apos;t find any articles under the &ldquo;{category}&rdquo; category right now.
+          </p>
+        </main>
+      </div>
+    );
+  }
+
+  const heroArticle = filtered[0];
+  const bottomArticles = filtered.slice(1, Math.min(filtered.length, 4));
+  const featuredSidebar = filtered[4];
+  const sidebarArticles = filtered.slice(5, 9);
 
   return (
     <div className="app-container">
@@ -46,11 +74,13 @@ export default async function Home() {
             time={heroArticle.published}
             link={heroArticle.link}
           />
-          <BottomArticleGrid articles={bottomArticles} />
+          {bottomArticles.length > 0 && <BottomArticleGrid articles={bottomArticles} />}
         </div>
-        <div className="sidebar-right">
-          <Sidebar featured={featuredSidebar} articles={sidebarArticles} />
-        </div>
+        {featuredSidebar && (
+          <div className="sidebar-right">
+            <Sidebar featured={featuredSidebar} articles={sidebarArticles} />
+          </div>
+        )}
       </main>
     </div>
   );

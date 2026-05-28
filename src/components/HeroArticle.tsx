@@ -1,5 +1,7 @@
 import styles from './HeroArticle.module.css';
 import { ArrowRight } from 'lucide-react';
+import Link from 'next/link';
+import { slugify } from '@/lib/utils';
 
 interface HeroArticleProps {
   title: string;
@@ -8,7 +10,9 @@ interface HeroArticleProps {
   link: string;
 }
 
-export default function HeroArticle({ title, category, time, link }: HeroArticleProps) {
+export default function HeroArticle({ title, category, time }: HeroArticleProps) {
+  const articleSlug = slugify(title);
+
   return (
     <div className={styles.hero}>
       <div className={styles.content}>
@@ -25,9 +29,9 @@ export default function HeroArticle({ title, category, time, link }: HeroArticle
           {title}
         </h1>
         
-        <a href={link} target="_blank" rel="noopener noreferrer" className="btn btn-primary" style={{ textDecoration: 'none', display: 'inline-flex' }}>
+        <Link href={`/article/${articleSlug}`} className="btn btn-primary" style={{ textDecoration: 'none', display: 'inline-flex', alignItems: 'center', gap: '8px' }}>
           Read article <ArrowRight size={16} />
-        </a>
+        </Link>
       </div>
       
       <div className={styles.blobsContainer}>

@@ -1,19 +1,25 @@
 "use client";
 
-import { useState, useEffect } from 'react';
-import { useRouter, usePathname } from 'next/navigation';
+import { useState, useEffect, Suspense } from 'react';
+import { useRouter, usePathname, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import styles from './Header.module.css';
 import { Search, ChevronDown, Hexagon, User, LogOut } from 'lucide-react';
 import { createClient } from '@/utils/supabase/client';
 import { User as SupabaseUser } from '@supabase/supabase-js';
 
-export default function Header() {
+function HeaderContent() {
   const [query, setQuery] = useState('');
   const [user, setUser] = useState<SupabaseUser | null>(null);
   const router = useRouter();
   const pathname = usePathname();
+  const searchParams = useSearchParams();
+  
   const isRecommended = pathname === '/recommended';
+  const activeCategory = isRecommended 
+    ? 'Recommended' 
+    : searchParams.get('category') || 'All';
+    
   const supabase = createClient();
 
   useEffect(() => {
@@ -56,10 +62,14 @@ export default function Header() {
           {links.map((link) => (
             <button 
               key={link} 
-              className={styles.navItem}
+              className={`${styles.navItem} ${activeCategory === link ? styles.activeNavItem : ''}`}
               onClick={() => {
                 if (link === 'Recommended') {
                   router.push('/recommended');
+                } else if (link === 'All') {
+                  router.push('/');
+                } else {
+                  router.push(`/?category=${link}`);
                 }
               }}
             >
@@ -110,5 +120,22 @@ export default function Header() {
         </div>
       </div>
     </header>
+  );
+}
+
+export default function Header() {
+  return (
+    <Suspense fallback={
+      <header className={styles.header}>
+        <div className={styles.left}>
+          <div className={styles.logo}>
+            <Hexagon size={20} className={styles.logoIcon} />
+            <span>freedly</span>
+          </div>
+        </div>
+      </header>
+    }>
+      <HeaderContent />
+    </Suspense>
   );
 }

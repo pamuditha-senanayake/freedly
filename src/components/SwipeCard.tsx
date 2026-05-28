@@ -1,12 +1,24 @@
 "use client";
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X, Check, Bookmark } from 'lucide-react';
+import { createClient } from '@/utils/supabase/client';
+import { checkIsBookmarked, toggleBookmark } from '@/utils/bookmarks';
 
 export default function SwipeCard({ articles }: { articles: any[] }) {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [leaveX, setLeaveX] = useState(0);
+  const [isBookmarked, setIsBookmarked] = useState(false);
+  const supabase = createClient();
+
+  const currentArticle = articles[currentIndex];
+
+  useEffect(() => {
+    if (currentArticle) {
+      checkIsBookmarked(currentArticle.title, supabase).then(setIsBookmarked);
+    }
+  }, [currentIndex, currentArticle, supabase]);
 
   if (currentIndex >= articles.length) {
     return (
@@ -16,8 +28,6 @@ export default function SwipeCard({ articles }: { articles: any[] }) {
       </div>
     );
   }
-
-  const currentArticle = articles[currentIndex];
 
   const handleSwipe = (direction: 'left' | 'right') => {
     setLeaveX(direction === 'right' ? 1000 : -1000);
@@ -32,6 +42,28 @@ export default function SwipeCard({ articles }: { articles: any[] }) {
       handleSwipe('right');
     } else if (info.offset.x < -100) {
       handleSwipe('left');
+    }
+  };
+
+  const handleBookmarkToggle = async (e: React.MouseEvent) => {
+    e.stopPropagation();
+    try {
+      const result = await toggleBookmark({
+        title: currentArticle.title,
+        summary: currentArticle.summary,
+        link: currentArticle.link,
+        category: currentArticle.category,
+        thumbnail: currentArticle.thumbnail,
+        published: currentArticle.published
+      }, supabase);
+
+      if (result === null) {
+        alert("Please sign in to save articles.");
+      } else {
+        setIsBookmarked(result);
+      }
+    } catch (err) {
+      console.error(err);
     }
   };
 
@@ -114,11 +146,11 @@ export default function SwipeCard({ articles }: { articles: any[] }) {
           <X size={28} />
         </button>
         <button 
-          onClick={() => alert('Saved to list!')}
-          style={{ width: '48px', height: '48px', borderRadius: '50%', border: 'none', backgroundColor: 'white', boxShadow: '0 4px 12px rgba(0,0,0,0.1)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#4a90e2', cursor: 'pointer', marginTop: '6px' }}
-          title="Save to list"
+          onClick={handleBookmarkToggle}
+          style={{ width: '48px', height: '48px', borderRadius: '50%', border: 'none', backgroundColor: 'white', boxShadow: '0 4px 12px rgba(0,0,0,0.1)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: isBookmarked ? '#e2a300' : '#4a90e2', cursor: 'pointer', marginTop: '6px' }}
+          title={isBookmarked ? "Remove from list" : "Save to list"}
         >
-          <Bookmark size={20} />
+          <Bookmark size={20} fill={isBookmarked ? "#e2a300" : "none"} />
         </button>
         <button 
           onClick={() => handleSwipe('right')}

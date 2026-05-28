@@ -60,3 +60,10 @@ dmypy.json
 .pyre/
 .pytype/
 .ipynb_checkpoints
+
+# bmad and agent files
+.agent/
+.agents/
+_bmad/
+_bmad-output/
+
